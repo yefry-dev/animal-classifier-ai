@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🐾 Animal Classifier AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      /* Paleta de colores inspirada en tu imagen de TaskTrack */
+      --bg-gradient-start: #6ba4e8;
+      --bg-gradient-end: #a3cbf7;
+      --card-bg: #ffffff;
+      --text-main: #0f3d7a; /* Azul oscuro corporativo */
+      --text-muted: #627d98;
+      --border-color: #b0cbe8;
+      --accent-blue: #0b5ed7; /* El azul del botón Entrar */
+      --accent-hover: #0a4ebd;
+      
+      /* Colores dinámicos para las barras de animales (mantienen armonía) */
+      --bar-cat: #2563eb;
+      --bar-dog: #38bdf8;
+      --bar-fox: #f97316;
+      --bar-default: #64748b;
+    }
+
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px; /* Estilo compacto tipo tarjeta de login */
+    }
+
+    /* Main card */
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(15, 61, 122, 0.15);
+      overflow: hidden;
+      padding: 40px 30px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Tabs (Diseño limpio e integrado) */
+    .tabs {
+      display: flex;
+      background: #f0f5fa;
+      border-radius: 30px;
+      padding: 5px;
+      margin-bottom: 28px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 15px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 25px;
+      transition: all 0.25s ease;
+    }
+
+    .tab.active {
+      color: var(--accent-blue);
+      background: var(--card-bg);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .tab-content { 
+      display: none; 
+    }
+    
+    .tab-content.active { 
+      display: block; 
+    }
+
+    /* Contenedores de Entrada (Webcam / Upload) */
+    .media-wrapper {
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    #webcam-container {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #f4f8fc;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 1.5px solid var(--border-color);
+    }
+
+    #webcam-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+    }
+
+    .cam-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+    }
+
+    .cam-placeholder .icon {
+      font-size: 2rem;
+    }
+
+    .cam-placeholder p {
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* File upload */
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 4/3;
+      border: 1.5px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #f4f8fc;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent-blue);
+      background: #ebf3fc;
+    }
+
+    .upload-zone input { 
+      display: none; 
+    }
+
+    .upload-zone p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .upload-zone .icon { 
+      font-size: 2rem; 
+    }
+
+    #preview-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 12px;
+      display: none;
+      border: 1.5px solid var(--border-color);
+    }
+
+    /* Controls / Buttons (Estilo idéntico al botón "Entrar →") */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #f0f4f9;
+      color: #657786;
+      border: 1px solid #dcdfe4;
+    }
+
+    .btn-secondary:hover {
+      background: #e4e9f0;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Results section / Prediction bars */
+    .results-section {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .prediction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .prediction-item {
+      position: relative;
+    }
+
+    .prediction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .animal-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+    }
+
+    .animal-emoji {
+      font-size: 1rem;
+    }
+
+    .prediction-pct {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.2s ease;
+      width: 0%;
+    }
+
+    /* Mapeo de colores a las clases CSS existentes en tu app.js */
+    .bar-cat  { background: var(--bar-cat); }
+    .bar-dog  { background: var(--bar-dog); }
+    .bar-fox  { background: var(--bar-fox); }
+    .bar-default { background: var(--bar-default); }
+
+    /* Winner badge ("TOP") */
+    .winner-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 8px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .winner-badge.visible { 
+      opacity: 1; 
+    }
+
+    /* SECCIÓN NUEVA: Contadores de animales */
+    .counter-section {
+      margin-top: 24px;
+      background: #f0f5fa;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .counter-card {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #e4ecf5;
+      box-shadow: 0 2px 6px rgba(15, 61, 122, 0.04);
+    }
+
+    .counter-emoji {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .counter-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .counter-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    /* Status bar (Fondo de tarjeta estilizado abajo) */
+    .status-bar {
+      margin-top: 24px;
+      padding-top: 15px;
+      border-top: 1px solid #e4ecf5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .status-dot.active {
+      background: #10b981; /* Verde moderno para activo */
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    }
+
+    .status-dot.error { 
+      background: #ef4444; 
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="main-card">
+      
+      <header>
+        <h1>Animal Classifier</h1>
+        <p class="subtitle">Iniciar Sesión del Modelo</p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('webcam')"> Cámara</button>
+        <button class="tab" onclick="switchTab('upload')"> Imagen</button>
+      </div>
+
+      <!-- Pestaña Cámara -->
+      <div id="tab-webcam" class="tab-content active">
+        <div class="media-wrapper">
+          <div class="section-label">Entrada de Video</div>
+          <div id="webcam-container">
+            <div class="cam-placeholder" id="cam-placeholder">
+              <p>Presiona START para<br>activar la cámara en tiempo real</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-section">
+          <div class="section-label">Predicción en Tiempo Real</div>
+          <div id="label-container" class="prediction-list">
+            <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+              Esperando inicialización...
+            </p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="btn-start" onclick="init()">▶ START</button>
+          <button class="btn btn-secondary" id="btn-stop" onclick="stopWebcam()" disabled>■ STOP</button>
+        </div>
+      </div>
+
+      <!-- Pestaña Imagen -->
+      <div id="tab-upload" class="tab-content">
+        <div class="media-wrapper">
+          <div class="section-label">Subir Imagen Local</div>
+          <img id="preview-img" alt="preview"/>
+          <label class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/*" onchange="handleFile(event)"/>
+            <p>Haz clic o arrastra un archivo aquí</p>
+          </label>
+        </div>
+
+        <div class="results-section">
+          <div class="section-label">Resultado del Análisis</div>
+          <div id="label-container-upload" class="prediction-list">
+            <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+              Sube una imagen para clasificar
+            </p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" onclick="document.getElementById('preview-img').style.display='none'; document.getElementById('upload-zone').style.display='flex'; document.getElementById('file-input').click()">
+              Elegir imagen
+          </button>
+        </div>
+      </div>
+
+      <!-- NUEVA SECCIÓN DE CONTADORES -->
+      <div class="counter-section">
+        <div class="section-label"> Historial de Detecciones</div>
+        <div class="counter-grid">
+          <div class="counter-card">
+            <span class="counter-emoji">🐱</span>
+            <span class="counter-label">Gatos</span>
+            <div class="counter-value" id="count-cat">0</div>
+          </div>
+          <div class="counter-card">
+            <span class="counter-emoji">🐶</span>
+            <span class="counter-label">Perros</span>
+            <div class="counter-value" id="count-dog">0</div>
+          </div>
+          <div class="counter-card">
+            <span class="counter-emoji">🦊</span>
+            <span class="counter-label">Zorros</span>
+            <div class="counter-value" id="count-fox">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Modelo listo — presiona START</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  
+  <!-- LÓGICA DE CONTROL DEL CONTADOR (Inyectada de forma segura sin tocar tu app.js original) -->
+  <script>
+    // Almacenamos los totales en memoria
+    const animalCounts = { cat: 0, dog: 0, fox: 0 };
+    let lastLoggedAnimal = null;
+    let stablePredictionTimeout = null;
+
+    // Escuchamos de forma global los cambios en el DOM que hace tu app.js
+    const observer = new MutationObserver(() => {
+      // 1. Detección en pestaña de imágenes locales
+      const uploadContainer = document.getElementById('label-container-upload');
+      if (uploadContainer && uploadContainer.querySelector('.winner-badge.visible')) {
+        const activeWinner = uploadContainer.querySelector('.winner-badge.visible').closest('.prediction-item');
+        const text = activeWinner.innerText.toLowerCase();
+        let detected = text.includes('gato') ? 'cat' : text.includes('perro') ? 'dog' : text.includes('zorro') ? 'fox' : null;
+        
+        // Evitamos contar dos veces seguidas la misma subida estática
+        if (detected && lastLoggedAnimal !== 'upload-' + detected) {
+          updateCounter(detected);
+          lastLoggedAnimal = 'upload-' + detected;
+        }
+        return;
+      }
+
+      // 2. Detección en tiempo real (Webcam)
+      const webcamContainer = document.getElementById('label-container');
+      if (webcamContainer && webcamContainer.querySelector('.winner-badge.visible')) {
+        const activeWinner = webcamContainer.querySelector('.winner-badge.visible').closest('.prediction-item');
+        const pctText = activeWinner.querySelector('.prediction-pct').innerText;
+        const pctValue = parseInt(pctText.replace('%', ''), 10);
+        const text = activeWinner.innerText.toLowerCase();
+        let currentAnimal = text.includes('gato') ? 'cat' : text.includes('perro') ? 'dog' : text.includes('zorro') ? 'fox' : null;
+
+        // Si el animal es estable con un porcentaje alto (>85%) iniciamos una cuenta regresiva de validación
+        if (currentAnimal && pctValue > 85) {
+          if (lastLoggedAnimal !== currentAnimal) {
+            if (!stablePredictionTimeout) {
+              stablePredictionTimeout = setTimeout(() => {
+                updateCounter(currentAnimal);
+                lastLoggedAnimal = currentAnimal;
+                stablePredictionTimeout = null;
+              }, 1500); // 1.5 segundos fijo frente a la cámara para contar
+            }
+          }
+        } else {
+          clearTimeout(stablePredictionTimeout);
+          stablePredictionTimeout = null;
+          if (pctValue < 40) lastLoggedAnimal = null; // Resetea el bloqueo si baja la confianza
+        }
+      }
+    });
+
+    // Observamos los cambios en los contenedores donde tu script app.js renderiza los resultados
+    document.addEventListener("DOMContentLoaded", () => {
+      observer.observe(document.getElementById('label-container'), { childList: true, subtree: true });
+      observer.observe(document.getElementById('label-container-upload'), { childList: true, subtree: true });
+    });
+
+    function updateCounter(animal) {
+      if (animalCounts.hasOwnProperty(animal)) {
+        animalCounts[animal]++;
+        document.getElementById(`count-${animal}`).innerText = animalCounts[animal];
+        
+        // Pequeño efecto visual de actualización
+        const card = document.getElementById(`count-${animal}`).parentElement;
+        card.style.transform = 'scale(1.08)';
+        card.style.transition = 'transform 0.1s ease';
+        setTimeout(() => card.style.transform = 'scale(1)', 100);
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
